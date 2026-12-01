@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "jobCode": "DEMO-001",
+  "projectName": "Retail Display Rollout",
+  "clientName": "Example Client",
+  "projectStatus": "Active",
+  "summary": "Production is complete and the programme is moving into dispatch and installation.",
+  "lastPublishedAt": "2026-12-01T05:15:00.000Z",
+  "milestones": [
+    { "id": "client-1", "name": "Artwork approved", "date": "2026-10-18", "complete": true },
+    { "id": "client-2", "name": "Production complete", "date": "2026-11-28", "complete": true },
+    { "id": "client-3", "name": "Dispatch", "date": "2026-12-08", "complete": false },
+    { "id": "client-4", "name": "Arrival in Sydney", "date": "2027-01-12", "complete": false },
+    { "id": "client-5", "name": "Installation complete", "date": "2027-01-18", "complete": false }
+  ]
+}
