@@ -6,14 +6,20 @@
   const state = { snapshot: null };
 
   const elements = {
-    accessForm: $('accessForm'), jobCode: $('jobCode'), password: $('projectPassword'),
-    togglePassword: $('togglePassword'), button: $('viewProjectButton'), error: $('formError'),
-    loginView: $('loginView'), projectView: $('projectView'), back: $('backButton'), print: $('printButton')
+    accessForm: $('accessForm'),
+    jobCode: $('jobCode'),
+    password: $('projectPassword'),
+    togglePassword: $('togglePassword'),
+    button: $('viewProjectButton'),
+    error: $('formError'),
+    loginView: $('loginView'),
+    projectView: $('projectView'),
+    back: $('backButton'),
+    footerBack: $('footerBackButton')
   };
 
   function setBusy(isBusy) {
     elements.button.disabled = isBusy;
-    elements.button.classList.toggle('loading', isBusy);
     elements.button.querySelector('span').textContent = isBusy ? 'Opening project…' : 'View project';
     elements.jobCode.disabled = isBusy;
     elements.password.disabled = isBusy;
@@ -22,6 +28,7 @@
   function showError(message) {
     elements.error.textContent = message;
     elements.error.hidden = false;
+    notifyHeight();
   }
 
   function clearError() {
@@ -36,10 +43,9 @@
 
   function formatPublished(value) {
     const date = new Date(value);
-    return {
-      date: new Intl.DateTimeFormat('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }).format(date),
-      time: `Published ${new Intl.DateTimeFormat('en-AU', { hour: 'numeric', minute: '2-digit' }).format(date)}`
-    };
+    return new Intl.DateTimeFormat('en-AU', {
+      day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit'
+    }).format(date);
   }
 
   function text(id, value) {
@@ -47,62 +53,54 @@
   }
 
   function renderMilestones(summary) {
-    const list = $('milestoneList');
-    list.replaceChildren();
+    const rows = $('milestoneRows');
+    rows.replaceChildren();
     let nextAssigned = false;
 
-    summary.sorted.forEach((milestone, index) => {
-      const status = milestone.complete ? 'complete' : (!nextAssigned ? 'next' : 'upcoming');
+    summary.sorted.forEach(milestone => {
+      const status = milestone.complete ? 'complete' : (!nextAssigned ? 'next' : 'scheduled');
       if (status === 'next') nextAssigned = true;
-      const item = document.createElement('li');
-      item.className = `milestone ${status}`;
 
-      const marker = document.createElement('div');
-      marker.className = 'milestone-marker';
-      marker.setAttribute('aria-hidden', 'true');
-      marker.textContent = status === 'complete' ? '✓' : String(index + 1);
+      const row = document.createElement('tr');
+      if (milestone.complete) row.className = 'is-complete';
 
-      const details = document.createElement('div');
-      details.className = 'milestone-details';
-      const label = document.createElement('span');
-      label.className = 'milestone-status';
-      label.textContent = status === 'complete' ? 'Complete' : status === 'next' ? 'Next milestone' : 'Upcoming';
-      const name = document.createElement('h3');
+      const nameCell = document.createElement('td');
+      const name = document.createElement('strong');
       name.textContent = milestone.name;
-      details.append(label, name);
+      nameCell.append(name);
 
+      const dateCell = document.createElement('td');
       const date = document.createElement('time');
       date.dateTime = milestone.date;
-      date.textContent = formatDate(milestone.date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+      date.textContent = formatDate(milestone.date);
+      dateCell.append(date);
 
-      item.append(marker, details, date);
-      list.append(item);
+      const statusCell = document.createElement('td');
+      const badge = document.createElement('span');
+      badge.className = `milestone-badge ${status}`;
+      badge.textContent = status === 'complete' ? 'Complete' : status === 'next' ? 'Next' : 'Scheduled';
+      statusCell.append(badge);
+
+      row.append(nameCell, dateCell, statusCell);
+      rows.append(row);
     });
   }
 
   function renderProject(snapshot) {
     state.snapshot = snapshot;
     const summary = core.programmeSummary(snapshot.milestones);
-    const published = formatPublished(snapshot.lastPublishedAt);
     const status = snapshot.projectStatus || 'Active';
 
     text('jobCodeDisplay', snapshot.jobCode);
-    text('supportJobCode', snapshot.jobCode);
     text('projectName', snapshot.projectName);
-    text('clientName', snapshot.clientName || 'Client programme');
+    text('projectMeta', snapshot.clientName || 'Client programme');
     text('projectStatusBadge', status === 'Complete' ? 'Project complete' : status === 'On Hold' ? 'Programme on hold' : 'Active project');
-    $('projectStatusBadge').className = `status-badge ${status.toLowerCase().replace(' ', '-')}`;
+    $('projectStatusBadge').className = `status-badge ${status.toLowerCase().replace(/\s+/g, '-')}`;
 
-    const summaryElement = $('projectSummary');
-    summaryElement.textContent = snapshot.summary || '';
-    summaryElement.hidden = !snapshot.summary;
-
+    text('completionCount', `${summary.completed} of ${summary.total} complete`);
     text('progressPercent', `${summary.percent}%`);
-    $('progressRing').style.setProperty('--progress', `${summary.percent * 3.6}deg`);
-    $('progressRing').setAttribute('aria-label', `${summary.percent} percent complete`);
-    text('completionCount', `${summary.completed} of ${summary.total}`);
-    text('lastUpdatedDate', published.date);
-    text('lastUpdatedTime', published.time);
+    $('progressBar').style.width = `${summary.percent}%`;
+    $('progressBar').parentElement.setAttribute('aria-label', `${summary.percent} percent complete`);
 
     if (summary.next) {
       text('nextMilestoneName', summary.next.name);
@@ -112,12 +110,16 @@
       text('nextMilestoneDate', 'All published milestones are complete');
     }
 
+    text('lastUpdated', `Last updated ${formatPublished(snapshot.lastPublishedAt)}`);
+    text('projectSummary', snapshot.summary || 'Programme dates reflect the latest accepted project schedule.');
     renderMilestones(summary);
+
     elements.loginView.hidden = true;
     elements.projectView.hidden = false;
     document.title = `${snapshot.jobCode} · ${snapshot.projectName} · PoINT`;
     window.scrollTo({ top: 0, behavior: 'instant' });
     $('projectName').focus({ preventScroll: true });
+    notifyHeight();
   }
 
   async function loadProject(jobCode, password) {
@@ -149,6 +151,30 @@
     renderProject(snapshot);
   }
 
+  function exitProject() {
+    state.snapshot = null;
+    elements.projectView.hidden = true;
+    elements.loginView.hidden = false;
+    elements.accessForm.reset();
+    elements.password.type = 'password';
+    elements.togglePassword.textContent = 'Show';
+    elements.togglePassword.setAttribute('aria-pressed', 'false');
+    elements.togglePassword.setAttribute('aria-label', 'Show password');
+    clearError();
+    document.title = 'PoINT Project Tracker';
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    elements.jobCode.focus();
+    notifyHeight();
+  }
+
+  function notifyHeight() {
+    if (window.parent === window) return;
+    window.requestAnimationFrame(() => {
+      const height = Math.ceil(document.documentElement.scrollHeight);
+      window.parent.postMessage({ type: 'point-tracker:resize', height }, '*');
+    });
+  }
+
   elements.accessForm.addEventListener('submit', async event => {
     event.preventDefault();
     clearError();
@@ -165,21 +191,15 @@
   elements.togglePassword.addEventListener('click', () => {
     const show = elements.password.type === 'password';
     elements.password.type = show ? 'text' : 'password';
+    elements.togglePassword.textContent = show ? 'Hide' : 'Show';
     elements.togglePassword.setAttribute('aria-pressed', String(show));
     elements.togglePassword.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
     elements.password.focus();
   });
 
-  elements.back.addEventListener('click', () => {
-    state.snapshot = null;
-    elements.projectView.hidden = true;
-    elements.loginView.hidden = false;
-    elements.password.value = '';
-    clearError();
-    document.title = 'PoINT Project Tracker';
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    elements.jobCode.focus();
-  });
+  elements.back.addEventListener('click', exitProject);
+  elements.footerBack.addEventListener('click', exitProject);
 
-  elements.print.addEventListener('click', () => window.print());
+  if ('ResizeObserver' in window) new ResizeObserver(notifyHeight).observe(document.body);
+  window.addEventListener('load', notifyHeight);
 })();

@@ -5,162 +5,110 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="PoINT client project tracker">
   <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors *">
   <title>PoINT Project Tracker</title>
-  <link rel="stylesheet" href="./styles.css?v=1.0.0">
-  <script src="./tracker-core.js?v=1.0.0" defer></script>
-  <script src="./tracker.js?v=1.0.0" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=1.1.0">
+  <script src="./tracker-core.js?v=1.1.0" defer></script>
+  <script src="./tracker.js?v=1.1.0" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#mainContent">Skip to project information</a>
 
-  <header class="site-header">
-    <div class="shell header-inner">
-      <a class="brand" href="./" aria-label="PoINT Project Tracker home">
-        <span class="brand-name">Po<span aria-hidden="true">I</span>NT<span class="brand-dot" aria-hidden="true"></span></span>
-        <span class="brand-product">Project tracker</span>
-      </a>
-      <div class="secure-label" aria-label="Client programme view">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 8h-1V6a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2Zm-7-2a2 2 0 1 1 4 0v2h-4V6Zm3 10.73V18h-2v-1.27a2 2 0 1 1 2 0Z"/></svg>
-        Client programme view
-      </div>
-    </div>
-  </header>
+  <main id="mainContent" class="widget">
+    <section class="tracker-frame" aria-live="polite">
+      <header class="widget-header">
+        <a class="brand" href="./" aria-label="PoINT Project Tracker home">
+          <span class="brand-mark" aria-hidden="true">P.</span>
+          <span><strong>PoINT Retail</strong><small>Project tracker</small></span>
+        </a>
+        <span class="access-label">Client programme</span>
+      </header>
 
-  <main id="mainContent">
-    <section id="loginView" class="login-section" aria-labelledby="loginTitle">
-      <div class="shell login-shell">
+      <section id="loginView" class="login-view" aria-labelledby="loginTitle">
         <div class="login-copy">
-          <p class="eyebrow">Your project, at a glance</p>
-          <h1 id="loginTitle">Track the milestones that matter.</h1>
-          <p class="lead">Use the job code and project password supplied by your PoINT project team to view the latest approved programme.</p>
-          <div class="trust-list" aria-label="Tracker features">
-            <div><span class="check" aria-hidden="true">✓</span><span>Current client-facing milestone dates</span></div>
-            <div><span class="check" aria-hidden="true">✓</span><span>Clear progress and next-step visibility</span></div>
-            <div><span class="check" aria-hidden="true">✓</span><span>No Microsoft account required</span></div>
-          </div>
+          <p class="eyebrow">Project access</p>
+          <h1 id="loginTitle">View your project</h1>
+          <p>Enter the job code and project password supplied by your PoINT project team.</p>
         </div>
 
-        <div class="access-card">
-          <div class="access-card-head">
-            <div class="mini-mark" aria-hidden="true">P<span></span></div>
-            <div>
-              <p class="eyebrow">Client access</p>
-              <h2>View your project</h2>
+        <form id="accessForm" class="access-form" novalidate>
+          <div class="field">
+            <label for="jobCode">Job code</label>
+            <input id="jobCode" name="jobCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. BGL-005-B" required>
+          </div>
+          <div class="field">
+            <label for="projectPassword">Project password</label>
+            <div class="password-field">
+              <input id="projectPassword" name="projectPassword" type="password" autocomplete="current-password" placeholder="Enter password" required>
+              <button id="togglePassword" type="button" aria-label="Show password" aria-pressed="false">Show</button>
             </div>
           </div>
+          <button id="viewProjectButton" class="primary-button" type="submit"><span>View project</span></button>
+        </form>
+        <div id="formError" class="form-error" role="alert" hidden></div>
+        <p class="help-copy">Need access details? Contact the PoINT team member managing your project.</p>
+      </section>
 
-          <form id="accessForm" novalidate>
-            <div class="field">
-              <label for="jobCode">Job code</label>
-              <input id="jobCode" name="jobCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. BGL-005-B" required aria-describedby="jobCodeHelp">
-              <small id="jobCodeHelp">Enter the code exactly as shown in your access details.</small>
+      <section id="projectView" class="project-view" hidden>
+        <div class="project-head">
+          <div>
+            <div class="project-kicker">
+              <span id="jobCodeDisplay" class="job-code"></span>
+              <span id="projectStatusBadge" class="status-badge">Active project</span>
             </div>
-            <div class="field">
-              <label for="projectPassword">Project password</label>
-              <div class="password-field">
-                <input id="projectPassword" name="projectPassword" type="password" autocomplete="current-password" placeholder="Enter project password" required>
-                <button id="togglePassword" class="icon-button" type="button" aria-label="Show password" aria-pressed="false">
-                  <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c5.5 0 9.5 5.2 9.7 5.4a1 1 0 0 1 0 1.2C21.5 11.8 17.5 17 12 17S2.5 11.8 2.3 11.6a1 1 0 0 1 0-1.2C2.5 10.2 6.5 5 12 5Zm0 2c-3.6 0-6.6 3-7.6 4 1 1 4 4 7.6 4s6.6-3 7.6-4c-1-1-4-4-7.6-4Zm0 1.5A2.5 2.5 0 1 1 12 13a2.5 2.5 0 0 1 0-5Z"/></svg>
-                </button>
-              </div>
-            </div>
-
-            <div id="formError" class="form-message error" role="alert" hidden></div>
-            <button id="viewProjectButton" class="button primary full" type="submit">
-              <span>View project</span>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13.3 5.3 6 6a1 1 0 0 1 0 1.4l-6 6-1.4-1.4 4.3-4.3H5v-2h11.2l-4.3-4.3 1.4-1.4Z"/></svg>
-            </button>
-          </form>
-          <p class="help-copy">Need access details? Contact the PoINT team member managing your project.</p>
+            <h1 id="projectName" tabindex="-1"></h1>
+            <p id="projectMeta" class="project-meta"></p>
+          </div>
+          <button id="backButton" class="exit-button" type="button">Exit project</button>
         </div>
-      </div>
-    </section>
 
-    <section id="projectView" class="project-view" hidden aria-live="polite">
-      <div class="project-hero">
-        <div class="shell">
-          <div class="project-toolbar">
-            <button id="backButton" class="text-button light" type="button">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10.7 5.3-6 6a1 1 0 0 0 0 1.4l6 6 1.4-1.4L7.8 13H19v-2H7.8l4.3-4.3-1.4-1.4Z"/></svg>
-              Exit project
-            </button>
-            <button id="printButton" class="text-button light" type="button">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v4H7V3Zm10 10h2v-3H5v3h2v-2h10v2Zm-10 8v-6h10v6H7Zm-4-6V9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2v-4H5v4a2 2 0 0 1-2-2Z"/></svg>
-              Print programme
-            </button>
-          </div>
-          <div class="hero-grid">
-            <div>
-              <div class="status-line"><span id="projectStatusBadge" class="status-badge">Active project</span><span id="jobCodeDisplay" class="job-code"></span></div>
-              <h1 id="projectName" tabindex="-1"></h1>
-              <p id="clientName" class="client-name"></p>
-              <p id="projectSummary" class="project-summary" hidden></p>
-            </div>
-            <div class="progress-ring-wrap">
-              <div id="progressRing" class="progress-ring" role="img" aria-label="0 percent complete" style="--progress:0deg">
-                <div><strong id="progressPercent">0%</strong><span>complete</span></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="shell project-content">
         <div class="summary-grid" aria-label="Project summary">
-          <article class="summary-card accent">
-            <p>Next milestone</p>
+          <article class="summary-card">
+            <div class="summary-row">
+              <div>
+                <p class="summary-label">Programme progress</p>
+                <strong id="completionCount">—</strong>
+              </div>
+              <span id="progressPercent" class="progress-percent">0%</span>
+            </div>
+            <div class="progress-track" role="img" aria-label="0 percent complete"><span id="progressBar"></span></div>
+          </article>
+          <article class="summary-card next-card">
+            <p class="summary-label">Next milestone</p>
             <strong id="nextMilestoneName">—</strong>
             <span id="nextMilestoneDate">—</span>
           </article>
-          <article class="summary-card">
-            <p>Programme progress</p>
-            <strong id="completionCount">—</strong>
-            <span>client milestones complete</span>
-          </article>
-          <article class="summary-card">
-            <p>Last updated</p>
-            <strong id="lastUpdatedDate">—</strong>
-            <span id="lastUpdatedTime">Published programme</span>
-          </article>
         </div>
 
-        <div class="content-grid">
-          <section class="programme-card" aria-labelledby="programmeTitle">
-            <div class="section-head">
-              <div>
-                <p class="eyebrow">Approved programme</p>
-                <h2 id="programmeTitle">Project milestones</h2>
-              </div>
-              <div class="legend" aria-label="Milestone status legend"><span><i class="dot complete"></i>Complete</span><span><i class="dot next"></i>Next</span><span><i class="dot upcoming"></i>Upcoming</span></div>
+        <section class="programme" aria-labelledby="programmeTitle">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Approved programme</p>
+              <h2 id="programmeTitle">Project milestones</h2>
             </div>
-            <ol id="milestoneList" class="milestone-list"></ol>
-          </section>
+            <span id="lastUpdated" class="last-updated"></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Milestone</th><th>Date</th><th>Status</th></tr></thead>
+              <tbody id="milestoneRows"></tbody>
+            </table>
+          </div>
+        </section>
 
-          <aside class="side-stack">
-            <section class="info-card">
-              <div class="info-icon" aria-hidden="true">i</div>
-              <h2>About this programme</h2>
-              <p>This view contains the latest dates approved for sharing with you. Internal tasks and project notes are not included.</p>
-              <p>If a milestone date changes, your PoINT project team will publish an updated programme here.</p>
-            </section>
-            <section class="support-card">
-              <p class="eyebrow">Questions?</p>
-              <h2>We’re here to help.</h2>
-              <p>Contact your PoINT project representative and quote job code <strong id="supportJobCode"></strong>.</p>
-            </section>
-          </aside>
-        </div>
-      </div>
+        <section class="programme-note" aria-labelledby="programmeNoteTitle">
+          <strong id="programmeNoteTitle">Programme note</strong>
+          <p id="projectSummary"></p>
+        </section>
+
+        <footer class="widget-footer">
+          <span>Only accepted Client Facing milestones are shown.</span>
+          <button id="footerBackButton" type="button">Exit project</button>
+        </footer>
+      </section>
     </section>
   </main>
-
-  <footer class="site-footer">
-    <div class="shell footer-inner">
-      <span>PoINT Project Tracker</span>
-      <span>Client-facing programme information only</span>
-    </div>
-  </footer>
 
   <noscript><div class="noscript">JavaScript is required to open the PoINT Project Tracker.</div></noscript>
 </body>
