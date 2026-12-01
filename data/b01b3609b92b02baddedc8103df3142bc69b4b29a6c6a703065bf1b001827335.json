@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "jobCode": "TEST-001",
+  "projectName": "Integration Test",
+  "clientName": "Integration Test",
+  "projectStatus": "Active",
+  "summary": "Programme dates reflect the latest accepted project schedule.",
+  "lastPublishedAt": "2026-12-01T21:18:21.583Z",
+  "milestones": [
+    {
+      "id": "client-yrdy",
+      "name": "yrdy",
+      "date": "2026-12-05",
+      "complete": false
+    },
+    {
+      "id": "client-yrdy-2",
+      "name": "yrdy",
+      "date": "2026-12-05",
+      "complete": false
+    }
+  ]
+}
